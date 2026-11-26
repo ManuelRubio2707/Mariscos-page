@@ -311,4 +311,244 @@
             const sumaCajas = filtered.reduce((acc, item) => acc + item.cantidad, 0);
             document.getElementById('totalItemsCount').innerText = `Insumos mostrados: ${filtered.length} (${sumaCajas} cajas en total)`;
 
-            if (filtered.length ===
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-400">
+                    <i class="fa-solid fa-box-open text-4xl mb-2"></i>
+                    <p>No se encontraron productos en esta categoría.</p>
+                </div>`;
+                return;
+            }
+
+            filtered.forEach(prod => {
+                const isSelected = prod.id === selectedProductId;
+                
+                const card = document.createElement('div');
+                card.className = `flex flex-col items-center cursor-pointer transition-all duration-200 transform hover:-translate-y-1.5 ${isSelected ? 'scale-105' : ''}`;
+                card.onclick = () => selectProduct(prod.id);
+
+                card.innerHTML = `
+                    <div class="w-24 h-24 md:w-28 md:h-28 rounded-2xl overflow-hidden border-2 ${isSelected ? 'border-tealbg ring-4 ring-tealbg/30 shadow-xl' : 'border-gray-200 shadow-md'} bg-gray-50 flex items-center justify-center relative">
+                        <img src="${prod.imagen}" alt="${prod.nombre}" 
+                             class="w-full h-full object-cover"
+                             onerror="this.src='https://placehold.co/150x150/cccccc/333333?text=${encodeURIComponent(prod.nombre)}'">
+                    </div>
+                    <span class="font-bold text-gray-900 text-sm md:text-base mt-2 text-center line-clamp-1">${prod.nombre}</span>
+                    <span class="font-black text-lg md:text-xl text-teal-800">${prod.cantidad} <span class="text-xs font-bold text-gray-500">cajas</span></span>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function selectProduct(id) {
+            const prod = productos.find(p => p.id === id);
+            if (!prod) return;
+
+            selectedProductId = prod.id;
+            document.getElementById('inputNombre').value = prod.nombre;
+            document.getElementById('inputCantidad').value = prod.cantidad;
+            document.getElementById('selectCategoria').value = prod.categoria;
+            document.getElementById('inputImagen').value = prod.imagen || '';
+            document.getElementById('mainProductImage').src = prod.imagen || 'https://placehold.co/600x400/cccccc/333333?text=Sin+Imagen';
+
+            renderProducts();
+        }
+
+        // Botón Insertar -> INSERT INTO insumos
+        async function insertarProducto() {
+            const nombre = document.getElementById('inputNombre').value.trim();
+            const cantidad = parseInt(document.getElementById('inputCantidad').value) || 0;
+            const categoria = document.getElementById('selectCategoria').value;
+            let imagen = document.getElementById('inputImagen').value.trim();
+
+            if (!nombre) {
+                showToast('Por favor introduce un nombre de producto', 'warning');
+                return;
+            }
+
+            if (!imagen) {
+                imagen = `https://placehold.co/400x400/088F9E/ffffff?text=${encodeURIComponent(nombre)}`;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}?action=insertar`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nombre, cantidad, categoria, imagen })
+                });
+                const res = await response.json();
+
+                if (res.success) {
+                    showToast(`Insumo "${nombre}" guardado (${cantidad} cajas)`, 'success');
+                    await loadProducts(res.id);
+                } else {
+                    showToast('Error al guardar: ' + res.error, 'error');
+                }
+            } catch (error) {
+                showToast('Error de red al insertar', 'error');
+            }
+        }
+
+        // Botón Modificar -> UPDATE insumos
+        async function modificarProducto() {
+            if (!selectedProductId) {
+                showToast('Selecciona un producto para modificar', 'warning');
+                return;
+            }
+
+            const nombre = document.getElementById('inputNombre').value.trim();
+            const cantidad = parseInt(document.getElementById('inputCantidad').value) || 0;
+            const categoria = document.getElementById('selectCategoria').value;
+            let imagen = document.getElementById('inputImagen').value.trim();
+
+            if (!nombre) {
+                showToast('El nombre del producto no puede estar vacío', 'warning');
+                return;
+            }
+
+            if (!imagen) {
+                const actual = productos.find(p => p.id === selectedProductId);
+                imagen = actual ? actual.imagen : '';
+            }
+
+            try {
+                const response = await fetch(`${API_URL}?action=modificar`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: selectedProductId, nombre, cantidad, categoria, imagen })
+                });
+                const res = await response.json();
+
+                if (res.success) {
+                    showToast(`Insumo "${nombre}" actualizado a ${cantidad} cajas`, 'success');
+                    await loadProducts(selectedProductId);
+                } else {
+                    showToast('Error al actualizar: ' + res.error, 'error');
+                }
+            } catch (error) {
+                showToast('Error de red al modificar', 'error');
+            }
+        }
+
+        // Botón Buscar
+        function buscarProducto() {
+            const query = document.getElementById('inputNombre').value.trim().toLowerCase();
+            if (!query) {
+                showToast('Escribe un nombre en el campo para buscar', 'info');
+                return;
+            }
+
+            const encontrado = productos.find(p => p.nombre.toLowerCase().includes(query));
+            if (encontrado) {
+                selectProduct(encontrado.id);
+                showToast(`Encontrado: ${encontrado.nombre} (${encontrado.cantidad} cajas)`, 'success');
+            } else {
+                showToast(`No se encontró ningún insumo con "${query}"`, 'error');
+            }
+        }
+
+        // ==========================================
+        // FUNCIONES DE REPORTES EN CAJAS CON FECHA
+        // ==========================================
+        function abrirReporteCajas() {
+            if (productos.length === 0) {
+                showToast('No hay insumos registrados para generar el reporte', 'warning');
+                return;
+            }
+
+            // Obtener fecha y hora actual formateada
+            const ahora = new Date();
+            const fechaFormateada = ahora.toLocaleDateString('es-MX', {
+                year: 'numeric', month: 'long', day: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+            document.getElementById('reporteFecha').innerText = fechaFormateada;
+
+            // Tomamos todos los productos de la base de datos para el reporte general
+            const listaReporte = productos;
+            let totalCajas = 0;
+
+            const tbody = document.getElementById('reportTableBody');
+            tbody.innerHTML = '';
+
+            listaReporte.forEach(item => {
+                totalCajas += item.cantidad;
+                const fechaBD = item.fecha_actualizacion 
+                    ? new Date(item.fecha_actualizacion).toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+                    : fechaFormateada;
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-teal-50/50 transition-colors";
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-bold text-gray-500">#${item.id}</td>
+                    <td class="py-3 px-4 font-extrabold text-gray-900">${item.nombre}</td>
+                    <td class="py-3 px-4">
+                        <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-gray-200 text-gray-800">${item.categoria}</span>
+                    </td>
+                    <td class="py-3 px-4 text-center font-black text-base text-teal-800">${item.cantidad} cajas</td>
+                    <td class="py-3 px-4 text-right text-xs text-gray-500 font-semibold">${fechaBD}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('repTotalTipos').innerText = `${listaReporte.length} tipos`;
+            document.getElementById('repTotalCajas').innerText = `${totalCajas} Cajas`;
+            document.getElementById('repFiltroActivo').innerText = 'Inventario Completo';
+
+            document.getElementById('reportModal').classList.remove('hidden');
+        }
+
+        function cerrarReporte() {
+            document.getElementById('reportModal').classList.add('hidden');
+        }
+
+        function descargarCSV() {
+            const ahora = new Date();
+            const fechaArchivo = ahora.toISOString().split('T')[0];
+            const fechaTexto = ahora.toLocaleString('es-MX');
+
+            let csv = `\uFEFFReporte de Inventario - MarisqueriaDB\nFecha de generacion:,"${fechaTexto}"\n\n`;
+            csv += "ID,Nombre del Insumo,Categoria,Cantidad,Unidad,Ultima Actualizacion\n";
+
+            let totalCajas = 0;
+            productos.forEach(p => {
+                totalCajas += p.cantidad;
+                const fechaItem = p.fecha_actualizacion || fechaTexto;
+                csv += `${p.id},"${p.nombre}","${p.categoria}",${p.cantidad},cajas,"${fechaItem}"\n`;
+            });
+
+            csv += `\n,,TOTAL GENERAL:,${totalCajas},cajas,\n`;
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Reporte_Inventario_Cajas_${fechaArchivo}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Filtrar por categorías
+        function filterCategory(cat) {
+            currentFilter = cat;
+            document.getElementById('categoriaActualTag').innerText = `Categoría: ${cat}`;
+            
+            const buttons = document.querySelectorAll('.cat-btn');
+            buttons.forEach(btn => {
+                if (btn.innerText.trim().toLowerCase() === cat.toLowerCase()) {
+                    btn.className = "cat-btn px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-extrabold rounded-full shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 text-sm md:text-base flex items-center gap-2 ring-2 ring-white/60";
+                } else {
+                    btn.className = "cat-btn px-5 py-2.5 bg-white/90 hover:bg-white text-teal-900 font-bold rounded-full shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 text-sm md:text-base flex items-center gap-2";
+                }
+            });
+
+            renderProducts();
+        }
+
+        // Inicializar aplicación cargando datos desde MySQL
+        window.onload = function() {
+            loadProducts();
+        };
+    </script>
+</body>
+</html>
