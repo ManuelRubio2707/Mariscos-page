@@ -33,7 +33,6 @@
         ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.3); border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.5); }
 
-        /* Estilos exclusivos para cuando se imprime el reporte */
         @media print {
             body * { visibility: hidden; }
             #reportModal, #reportModal * { visibility: visible; }
@@ -59,11 +58,11 @@
             </div>
             <div>
                 <span class="text-white font-extrabold text-xl md:text-2xl tracking-wide block">Punto de Inventario</span>
-                <span class="text-teal-100 text-xs font-semibold">Marisquería • Control en Cajas</span>
+                <span class="text-teal-100 text-xs font-semibold">Marisquería • Control en Cajas (Almacenamiento Local)</span>
             </div>
         </div>
 
-        <!-- Filtros de Categorías Superior Derecha (Más llamativos) -->
+        <!-- Filtros de Categorías Superior Derecha -->
         <div class="flex flex-wrap gap-2.5 justify-end" id="categoryFilters">
             <button onclick="filterCategory('Pez')" class="cat-btn px-5 py-2.5 bg-white/90 hover:bg-white text-teal-900 font-bold rounded-full shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 text-sm md:text-base flex items-center gap-2">
                 <i class="fa-solid fa-fish text-cyan-600"></i> Pez
@@ -89,12 +88,12 @@
         <!-- Panel Izquierdo: Formulario de Selección / Edición -->
         <section class="lg:col-span-5 flex flex-col space-y-5 bg-tealbg rounded-xl">
             <div class="w-full bg-gray-100 rounded-3xl overflow-hidden shadow-2xl border-4 border-white/30 aspect-video md:aspect-[4/3] flex items-center justify-center relative group">
-                <img id="mainProductImage" src="https://placehold.co/600x400/cccccc/333333?text=Cargando..." 
+                <img id="mainProductImage" src="" 
                      alt="Producto Seleccionado" 
                      class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                     onerror="this.src='https://placehold.co/600x400/cccccc/333333?text=Sin+Imagen'">
+                     onerror="setFallbackImage(this)">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-between p-4">
-                    <span class="text-white text-xs font-bold bg-black/60 px-3 py-1.5 rounded-full">Vista previa del insumo</span>
+                    <span id="rutaImagenBadge" class="text-white text-xs font-bold bg-black/60 px-3 py-1.5 rounded-full">img/default.png</span>
                     <span class="text-amber-300 text-xs font-extrabold bg-black/70 px-3 py-1.5 rounded-full"><i class="fa-solid fa-box"></i> Unidad: Cajas</span>
                 </div>
             </div>
@@ -113,9 +112,9 @@
                 </div>
             </div>
 
-            <!-- Campo adicional para la categoría al insertar/modificar -->
-            <div class="flex gap-3">
-                <div class="flex-1">
+            <!-- Categoría y Selector de Imagen Local -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <div class="sm:w-2/5">
                     <label class="block text-white text-xs font-extrabold uppercase tracking-wider mb-1">Categoría</label>
                     <select id="selectCategoria" class="w-full px-3 py-2.5 bg-white text-gray-800 font-bold rounded-xl shadow-md focus:outline-none focus:ring-4 focus:ring-amber-400">
                         <option value="Pez">Pez</option>
@@ -125,13 +124,16 @@
                     </select>
                 </div>
                 <div class="flex-1">
-                    <label class="block text-white text-xs font-extrabold uppercase tracking-wider mb-1">URL de Imagen (Opcional)</label>
-                    <input type="text" id="inputImagen" placeholder="https://..." 
-                           class="w-full px-3 py-2.5 bg-white text-gray-800 rounded-xl shadow-md text-sm focus:outline-none focus:ring-4 focus:ring-amber-400">
+                    <label class="block text-white text-xs font-extrabold uppercase tracking-wider mb-1">Imagen Local (PC)</label>
+                    <label class="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-white hover:bg-gray-50 text-teal-900 font-bold rounded-xl shadow-md cursor-pointer transition border-2 border-dashed border-teal-600/40">
+                        <i class="fa-solid fa-folder-open text-teal-700"></i>
+                        <span id="fileNameLabel" class="text-sm truncate">Seleccionar foto...</span>
+                        <input type="file" id="inputImagenFile" accept="image/*" class="hidden" onchange="previsualizarImagenLocal(event)">
+                    </label>
                 </div>
             </div>
 
-            <!-- Botones de Acción Llamativos (Sin Eliminar + Con Reportes) -->
+            <!-- Botones de Acción Llamativos -->
             <div class="grid grid-cols-2 gap-3.5 pt-2">
                 <button onclick="insertarProducto()" class="px-5 py-3.5 bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 active:scale-95 text-white font-extrabold rounded-2xl shadow-lg hover:shadow-emerald-900/40 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5 text-base border-b-4 border-green-800">
                     <i class="fa-solid fa-plus-circle text-xl"></i>
@@ -177,11 +179,11 @@
                 </div>
             </div>
 
-            <!-- Pie de inventario con estadísticas básicas -->
+            <!-- Pie de inventario -->
             <div class="mt-8 pt-4 border-t border-gray-100 flex flex-wrap justify-between items-center gap-2 text-xs text-gray-500 font-bold">
                 <span id="totalItemsCount">Total de productos: 0</span>
                 <span class="text-emerald-600 flex items-center gap-1.5 bg-emerald-50 px-3 py-1 rounded-full">
-                    <i class="fa-solid fa-database"></i> Conectado a MarisqueriaDB
+                    <i class="fa-solid fa-hard-drive"></i> Imágenes Locales + MarisqueriaDB
                 </span>
             </div>
         </section>
@@ -192,7 +194,6 @@
     <div id="reportModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
             
-            <!-- Encabezado del Reporte -->
             <div class="bg-gradient-to-r from-teal-700 to-cyan-800 text-white p-6 flex justify-between items-start">
                 <div>
                     <div class="flex items-center gap-3">
@@ -207,7 +208,6 @@
                 </div>
             </div>
 
-            <!-- Resumen Estadístico -->
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 p-5 bg-gray-50 border-b border-gray-200">
                 <div class="bg-white p-3.5 rounded-xl border border-gray-200 shadow-sm">
                     <span class="text-xs text-gray-500 font-bold uppercase">Total de Insumos</span>
@@ -223,7 +223,6 @@
                 </div>
             </div>
 
-            <!-- Tabla de Insumos -->
             <div class="p-6 overflow-y-auto flex-1">
                 <table class="w-full text-left border-collapse">
                     <thead>
@@ -235,13 +234,10 @@
                             <th class="py-3 px-4 font-extrabold text-right">Última Actualización</th>
                         </tr>
                     </thead>
-                    <tbody id="reportTableBody" class="divide-y divide-gray-200 text-sm">
-                        <!-- Filas generadas dinámicamente -->
-                    </tbody>
+                    <tbody id="reportTableBody" class="divide-y divide-gray-200 text-sm"></tbody>
                 </table>
             </div>
 
-            <!-- Botones del Modal -->
             <div class="p-4 bg-gray-100 border-t border-gray-200 flex flex-wrap justify-between items-center gap-3 no-print">
                 <button onclick="cerrarReporte()" class="px-5 py-2.5 bg-gray-600 hover:bg-gray-700 text-white font-bold rounded-xl shadow transition">
                     <i class="fa-solid fa-xmark mr-1"></i> Cerrar
@@ -258,12 +254,41 @@
         </div>
     </div>
 
-    <!-- JavaScript conectado a MarisqueriaDB mediante api.php -->
+    <!-- JavaScript conectado a MarisqueriaDB y manejo de imágenes locales -->
     <script>
-        const API_URL = 'Inventario.php';
+        const API_URL = 'api.php';
         let productos = [];
         let selectedProductId = null;
         let currentFilter = 'Todos';
+
+        // Imagen SVG local embebida (100% offline, nunca falla si no existe el archivo)
+        const FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+            <svg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'>
+                <rect width='300' height='300' fill='#e2e8f0'/>
+                <text x='50%' y='48%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='20' font-weight='bold' fill='#475569'>Sin Imagen Local</text>
+                <text x='50%' y='58%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='13' fill='#64748b'>Carpeta img/</text>
+            </svg>
+        `);
+
+        function setFallbackImage(imgElement) {
+            imgElement.onerror = null;
+            imgElement.src = FALLBACK_SVG;
+        }
+
+        // Vista previa instantánea al seleccionar un archivo desde la PC
+        function previsualizarImagenLocal(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            document.getElementById('fileNameLabel').innerText = file.name;
+            document.getElementById('rutaImagenBadge').innerText = `Nueva: ${file.name}`;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('mainProductImage').src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
 
         // Cargar todos los productos desde MarisqueriaDB
         async function loadProducts(selectIdAfterLoad = null) {
@@ -278,6 +303,8 @@
                     selectProduct(selectIdAfterLoad);
                 } else if (productos.length > 0 && !selectedProductId) {
                     selectProduct(productos[0].id);
+                } else if (productos.length === 0) {
+                    document.getElementById('mainProductImage').src = FALLBACK_SVG;
                 }
             } catch (error) {
                 console.error(error);
@@ -321,6 +348,7 @@
 
             filtered.forEach(prod => {
                 const isSelected = prod.id === selectedProductId;
+                const rutaLocal = prod.imagen ? prod.imagen : 'img/default.png';
                 
                 const card = document.createElement('div');
                 card.className = `flex flex-col items-center cursor-pointer transition-all duration-200 transform hover:-translate-y-1.5 ${isSelected ? 'scale-105' : ''}`;
@@ -328,9 +356,9 @@
 
                 card.innerHTML = `
                     <div class="w-24 h-24 md:w-28 md:h-28 rounded-2xl overflow-hidden border-2 ${isSelected ? 'border-tealbg ring-4 ring-tealbg/30 shadow-xl' : 'border-gray-200 shadow-md'} bg-gray-50 flex items-center justify-center relative">
-                        <img src="${prod.imagen}" alt="${prod.nombre}" 
+                        <img src="${rutaLocal}" alt="${prod.nombre}" 
                              class="w-full h-full object-cover"
-                             onerror="this.src='https://placehold.co/150x150/cccccc/333333?text=${encodeURIComponent(prod.nombre)}'">
+                             onerror="setFallbackImage(this)">
                     </div>
                     <span class="font-bold text-gray-900 text-sm md:text-base mt-2 text-center line-clamp-1">${prod.nombre}</span>
                     <span class="font-black text-lg md:text-xl text-teal-800">${prod.cantidad} <span class="text-xs font-bold text-gray-500">cajas</span></span>
@@ -348,38 +376,47 @@
             document.getElementById('inputNombre').value = prod.nombre;
             document.getElementById('inputCantidad').value = prod.cantidad;
             document.getElementById('selectCategoria').value = prod.categoria;
-            document.getElementById('inputImagen').value = prod.imagen || '';
-            document.getElementById('mainProductImage').src = prod.imagen || 'https://placehold.co/600x400/cccccc/333333?text=Sin+Imagen';
+            
+            // Limpiar el input file al cambiar de selección
+            document.getElementById('inputImagenFile').value = '';
+            document.getElementById('fileNameLabel').innerText = 'Cambiar foto...';
+
+            const rutaLocal = prod.imagen ? prod.imagen : 'img/default.png';
+            document.getElementById('rutaImagenBadge').innerText = rutaLocal;
+            document.getElementById('mainProductImage').src = rutaLocal;
 
             renderProducts();
         }
 
-        // Botón Insertar -> INSERT INTO insumos
+        // Botón Insertar -> Envía FormData con el archivo físico a api.php
         async function insertarProducto() {
             const nombre = document.getElementById('inputNombre').value.trim();
             const cantidad = parseInt(document.getElementById('inputCantidad').value) || 0;
             const categoria = document.getElementById('selectCategoria').value;
-            let imagen = document.getElementById('inputImagen').value.trim();
+            const fileInput = document.getElementById('inputImagenFile');
 
             if (!nombre) {
                 showToast('Por favor introduce un nombre de producto', 'warning');
                 return;
             }
 
-            if (!imagen) {
-                imagen = `https://placehold.co/400x400/088F9E/ffffff?text=${encodeURIComponent(nombre)}`;
+            const formData = new FormData();
+            formData.append('nombre', nombre);
+            formData.append('cantidad', cantidad);
+            formData.append('categoria', categoria);
+            if (fileInput.files.length > 0) {
+                formData.append('imagen', fileInput.files[0]);
             }
 
             try {
                 const response = await fetch(`${API_URL}?action=insertar`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ nombre, cantidad, categoria, imagen })
+                    body: formData // No poner Content-Type manual cuando se usa FormData
                 });
                 const res = await response.json();
 
                 if (res.success) {
-                    showToast(`Insumo "${nombre}" guardado (${cantidad} cajas)`, 'success');
+                    showToast(`Insumo "${nombre}" guardado con imagen local`, 'success');
                     await loadProducts(res.id);
                 } else {
                     showToast('Error al guardar: ' + res.error, 'error');
@@ -389,7 +426,7 @@
             }
         }
 
-        // Botón Modificar -> UPDATE insumos
+        // Botón Modificar -> Envía FormData (actualiza foto local solo si se eligió una nueva)
         async function modificarProducto() {
             if (!selectedProductId) {
                 showToast('Selecciona un producto para modificar', 'warning');
@@ -399,28 +436,31 @@
             const nombre = document.getElementById('inputNombre').value.trim();
             const cantidad = parseInt(document.getElementById('inputCantidad').value) || 0;
             const categoria = document.getElementById('selectCategoria').value;
-            let imagen = document.getElementById('inputImagen').value.trim();
+            const fileInput = document.getElementById('inputImagenFile');
 
             if (!nombre) {
                 showToast('El nombre del producto no puede estar vacío', 'warning');
                 return;
             }
 
-            if (!imagen) {
-                const actual = productos.find(p => p.id === selectedProductId);
-                imagen = actual ? actual.imagen : '';
+            const formData = new FormData();
+            formData.append('id', selectedProductId);
+            formData.append('nombre', nombre);
+            formData.append('cantidad', cantidad);
+            formData.append('categoria', categoria);
+            if (fileInput.files.length > 0) {
+                formData.append('imagen', fileInput.files[0]);
             }
 
             try {
                 const response = await fetch(`${API_URL}?action=modificar`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ id: selectedProductId, nombre, cantidad, categoria, imagen })
+                    body: formData
                 });
                 const res = await response.json();
 
                 if (res.success) {
-                    showToast(`Insumo "${nombre}" actualizado a ${cantidad} cajas`, 'success');
+                    showToast(`Insumo "${nombre}" actualizado (${cantidad} cajas)`, 'success');
                     await loadProducts(selectedProductId);
                 } else {
                     showToast('Error al actualizar: ' + res.error, 'error');
@@ -447,16 +487,13 @@
             }
         }
 
-        // ==========================================
-        // FUNCIONES DE REPORTES EN CAJAS CON FECHA
-        // ==========================================
+        // Reportes en cajas con fecha
         function abrirReporteCajas() {
             if (productos.length === 0) {
                 showToast('No hay insumos registrados para generar el reporte', 'warning');
                 return;
             }
 
-            // Obtener fecha y hora actual formateada
             const ahora = new Date();
             const fechaFormateada = ahora.toLocaleDateString('es-MX', {
                 year: 'numeric', month: 'long', day: 'numeric',
@@ -464,14 +501,11 @@
             });
             document.getElementById('reporteFecha').innerText = fechaFormateada;
 
-            // Tomamos todos los productos de la base de datos para el reporte general
-            const listaReporte = productos;
             let totalCajas = 0;
-
             const tbody = document.getElementById('reportTableBody');
             tbody.innerHTML = '';
 
-            listaReporte.forEach(item => {
+            productos.forEach(item => {
                 totalCajas += item.cantidad;
                 const fechaBD = item.fecha_actualizacion 
                     ? new Date(item.fecha_actualizacion).toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
@@ -491,7 +525,7 @@
                 tbody.appendChild(tr);
             });
 
-            document.getElementById('repTotalTipos').innerText = `${listaReporte.length} tipos`;
+            document.getElementById('repTotalTipos').innerText = `${productos.length} tipos`;
             document.getElementById('repTotalCajas').innerText = `${totalCajas} Cajas`;
             document.getElementById('repFiltroActivo').innerText = 'Inventario Completo';
 
@@ -528,7 +562,6 @@
             URL.revokeObjectURL(url);
         }
 
-        // Filtrar por categorías
         function filterCategory(cat) {
             currentFilter = cat;
             document.getElementById('categoriaActualTag').innerText = `Categoría: ${cat}`;
@@ -545,7 +578,6 @@
             renderProducts();
         }
 
-        // Inicializar aplicación cargando datos desde MySQL
         window.onload = function() {
             loadProducts();
         };
