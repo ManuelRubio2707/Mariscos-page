@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Inventario - Marisquería</title>
+    <title>Inventario - Mariscos Don Chuyita</title>
     <!-- FontAwesome Font Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Tailwind CSS -->
@@ -13,9 +13,12 @@
             theme: {
                 extend: {
                     colors: {
-                        tealbg: '#088F9E',
-                        pillgray: '#D9D9D9',
-                        pillhover: '#C0C0C0',
+                        navybg: '#26247B',       /* Azul marino del fondo principal */
+                        navydark: '#1D296F',     /* Azul marino botones activos y títulos */
+                        navymuted: '#7B8FB2',    /* Azul grisáceo botones inactivos */
+                        panelgray: '#E2E4E9',    /* Gris claro del panel izquierdo */
+                        btnemerald: '#28C76F',   /* Verde botón principal */
+                        btncoral: '#E54D3E',     /* Rojo/coral botón secundario */
                     }
                 }
             }
@@ -25,13 +28,14 @@
         @import url('https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700;800&display=swap');
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #088F9E;
+            background-color: #26247B;
             user-select: none;
         }
+        /* Barra de desplazamiento personalizada estilo POS */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.1); border-radius: 4px; }
-        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.3); border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.5); }
+        ::-webkit-scrollbar-track { background: #E2E8F0; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #7B8FB2; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #1D296F; }
 
         @media print {
             body * { visibility: hidden; }
@@ -48,189 +52,209 @@
         }
     </style>
 </head>
-<body class="min-h-screen bg-tealbg flex flex-col p-4 md:p-6 text-gray-800">
+<body class="min-h-screen bg-navybg flex flex-col justify-between p-3 md:p-4 text-gray-900">
 
-    <!-- Top Bar Header con Logo de Caja Registradora -->
-    <header class="w-full flex flex-wrap items-center justify-between gap-4 mb-5 px-2">
-        <div class="flex items-center space-x-3">
-            <div class="bg-gradient-to-br from-blue-500 to-indigo-700 text-white p-3.5 rounded-2xl shadow-xl flex items-center justify-center border-2 border-blue-300">
-                <i class="fa-solid fa-cash-register text-2xl md:text-3xl"></i>
-            </div>
-            <div>
-                <span class="text-white font-extrabold text-xl md:text-2xl tracking-wide block">Punto de Inventario</span>
-                <span class="text-teal-100 text-xs font-semibold">Marisquería • Control en Cajas (Almacenamiento Local)</span>
-            </div>
-        </div>
-
-        <!-- Filtros de Categorías Superior Derecha -->
-        <div class="flex flex-wrap gap-2.5 justify-end" id="categoryFilters">
-            <button onclick="filterCategory('Pez')" class="cat-btn px-5 py-2.5 bg-white/90 hover:bg-white text-teal-900 font-bold rounded-full shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 text-sm md:text-base flex items-center gap-2">
-                <i class="fa-solid fa-fish text-cyan-600"></i> Pez
-            </button>
-            <button onclick="filterCategory('Cubiertos')" class="cat-btn px-5 py-2.5 bg-white/90 hover:bg-white text-teal-900 font-bold rounded-full shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 text-sm md:text-base flex items-center gap-2">
-                <i class="fa-solid fa-utensils text-amber-600"></i> Cubiertos
-            </button>
-            <button onclick="filterCategory('Bebidas')" class="cat-btn px-5 py-2.5 bg-white/90 hover:bg-white text-teal-900 font-bold rounded-full shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 text-sm md:text-base flex items-center gap-2">
-                <i class="fa-solid fa-bottle-water text-blue-600"></i> Bebidas
-            </button>
-            <button onclick="filterCategory('materiales')" class="cat-btn px-5 py-2.5 bg-white/90 hover:bg-white text-teal-900 font-bold rounded-full shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 text-sm md:text-base flex items-center gap-2">
-                <i class="fa-solid fa-box-open text-orange-600"></i> Materiales
-            </button>
-            <button onclick="filterCategory('Todos')" class="cat-btn px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-extrabold rounded-full shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 text-sm md:text-base flex items-center gap-2 ring-2 ring-white/50">
-                <i class="fa-solid fa-layer-group"></i> Todos
-            </button>
-        </div>
-    </header>
-
-    <!-- Contenido Principal Grid -->
-    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- Contenedor Principal de Dos Columnas -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch mb-3">
         
-        <!-- Panel Izquierdo: Formulario de Selección / Edición -->
-        <section class="lg:col-span-5 flex flex-col space-y-5 bg-tealbg rounded-xl">
-            <div class="w-full bg-gray-100 rounded-3xl overflow-hidden shadow-2xl border-4 border-white/30 aspect-video md:aspect-[4/3] flex items-center justify-center relative group">
-                <img id="mainProductImage" src="" 
-                     alt="Producto Seleccionado" 
-                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                     onerror="setFallbackImage(this)">
-                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-between p-4">
-                    <span id="rutaImagenBadge" class="text-white text-xs font-bold bg-black/60 px-3 py-1.5 rounded-full">img/default.png</span>
-                    <span class="text-amber-300 text-xs font-extrabold bg-black/70 px-3 py-1.5 rounded-full"><i class="fa-solid fa-box"></i> Unidad: Cajas</span>
-                </div>
-            </div>
-
-            <!-- Formulario: Campos de Texto -->
-            <div class="flex flex-col sm:flex-row gap-3 w-full">
-                <div class="flex-1">
-                    <label class="block text-white text-xs font-extrabold uppercase tracking-wider mb-1">Nombre del Producto</label>
-                    <input type="text" id="inputNombre" placeholder="Nombre (ej. Camarón)" 
-                           class="w-full px-4 py-2.5 bg-white text-black font-bold text-lg rounded-xl shadow-md focus:outline-none focus:ring-4 focus:ring-amber-400">
-                </div>
-                <div class="w-full sm:w-32">
-                    <label class="block text-white text-xs font-extrabold uppercase tracking-wider mb-1">Cajas</label>
-                    <input type="number" id="inputCantidad" placeholder="1" min="0" value="1" 
-                           class="w-full px-4 py-2.5 bg-white text-black font-extrabold text-lg rounded-xl shadow-md text-center focus:outline-none focus:ring-4 focus:ring-amber-400">
-                </div>
-            </div>
-
-            <!-- Categoría y Selector de Imagen Local -->
-            <div class="flex flex-col sm:flex-row gap-3">
-                <div class="sm:w-2/5">
-                    <label class="block text-white text-xs font-extrabold uppercase tracking-wider mb-1">Categoría</label>
-                    <select id="selectCategoria" class="w-full px-3 py-2.5 bg-white text-gray-800 font-bold rounded-xl shadow-md focus:outline-none focus:ring-4 focus:ring-amber-400">
-                        <option value="Pez">Pez</option>
-                        <option value="Cubiertos">Cubiertos</option>
-                        <option value="Bebidas">Bebidas</option>
-                        <option value="materiales">materiales</option>
-                    </select>
-                </div>
-                <div class="flex-1">
-                    <label class="block text-white text-xs font-extrabold uppercase tracking-wider mb-1">Imagen Local (PC)</label>
-                    <label class="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-white hover:bg-gray-50 text-teal-900 font-bold rounded-xl shadow-md cursor-pointer transition border-2 border-dashed border-teal-600/40">
-                        <i class="fa-solid fa-folder-open text-teal-700"></i>
-                        <span id="fileNameLabel" class="text-sm truncate">Seleccionar foto...</span>
-                        <input type="file" id="inputImagenFile" accept="image/*" class="hidden" onchange="previsualizarImagenLocal(event)">
-                    </label>
-                </div>
-            </div>
-
-            <!-- Botones de Acción Llamativos -->
-            <div class="grid grid-cols-2 gap-3.5 pt-2">
-                <button onclick="insertarProducto()" class="px-5 py-3.5 bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 active:scale-95 text-white font-extrabold rounded-2xl shadow-lg hover:shadow-emerald-900/40 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5 text-base border-b-4 border-green-800">
-                    <i class="fa-solid fa-plus-circle text-xl"></i>
-                    <span>Insertar</span>
-                </button>
-
-                <button onclick="modificarProducto()" class="px-5 py-3.5 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 active:scale-95 text-gray-900 font-extrabold rounded-2xl shadow-lg hover:shadow-orange-900/40 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5 text-base border-b-4 border-orange-700">
-                    <i class="fa-solid fa-pen-to-square text-xl"></i>
-                    <span>Modificar</span>
-                </button>
-
-                <button onclick="buscarProducto()" class="px-5 py-3.5 bg-gradient-to-r from-sky-400 to-blue-600 hover:from-sky-300 hover:to-blue-500 active:scale-95 text-white font-extrabold rounded-2xl shadow-lg hover:shadow-blue-900/40 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5 text-base border-b-4 border-blue-800">
-                    <i class="fa-solid fa-magnifying-glass text-xl"></i>
-                    <span>Buscar</span>
-                </button>
-
-                <button onclick="abrirReporteCajas()" class="px-5 py-3.5 bg-gradient-to-r from-purple-600 to-indigo-700 hover:from-purple-500 hover:to-indigo-600 active:scale-95 text-white font-extrabold rounded-2xl shadow-lg hover:shadow-indigo-900/40 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5 text-base border-b-4 border-indigo-950 ring-2 ring-purple-300/50">
-                    <i class="fa-solid fa-file-invoice text-xl text-amber-300"></i>
-                    <span>Reportes</span>
-                </button>
-            </div>
-
-            <!-- Toast / Mensajes de Feedback -->
-            <div id="toast" class="hidden p-3.5 rounded-xl text-white font-bold text-center shadow-xl transition-all duration-300"></div>
-        </section>
-
-        <!-- Panel Derecho: Área Blanca Principal con Cuadrícula de Productos -->
-        <section class="lg:col-span-7 bg-white rounded-2xl shadow-2xl p-6 min-h-[520px] flex flex-col justify-between">
+        <!-- PANEL IZQUIERDO: Estilo Ticket / Formulario (Gris Claro) -->
+        <section class="lg:col-span-5 bg-panelgray rounded-2xl p-5 shadow-xl flex flex-col justify-between">
             <div>
-                <div class="flex flex-wrap justify-between items-center gap-2 mb-6 pb-3 border-b border-gray-200">
-                    <h2 class="text-xl font-extrabold text-gray-800 flex items-center gap-2">
-                        <i class="fa-solid fa-boxes-stacked text-tealbg text-2xl"></i>
-                        Inventario Actual (en Cajas)
-                    </h2>
-                    <span id="categoriaActualTag" class="bg-tealbg text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-sm">
-                        Categoría: Todos
+                <!-- Fila Superior: Filtro rápido / Limpiar (Similar a Mesa 1 y Limpiar) -->
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-sm text-gray-800"><i class="fa-solid fa-boxes-stacked text-amber-700"></i> Área:</span>
+                        <select id="selectCategoria" class="px-3 py-1.5 bg-white border border-gray-400 rounded-lg font-bold text-sm text-gray-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-navydark">
+                            <option value="Pez">Pez</option>
+                            <option value="Cubiertos">Cubiertos</option>
+                            <option value="Bebidas">Bebidas</option>
+                            <option value="materiales">Materiales</option>
+                        </select>
+                    </div>
+
+                    <button onclick="limpiarFormulario()" class="px-3.5 py-1.5 bg-btncoral hover:bg-red-600 active:scale-95 text-white font-bold text-xs rounded-lg shadow transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-broom"></i> Limpiar
+                    </button>
+                </div>
+
+                <!-- Encabezado Estilo Ticket -->
+                <div class="text-center mb-3">
+                    <h1 class="font-extrabold text-xl tracking-wide text-black uppercase">MARISCOS DON CHUYITA</h1>
+                    <p id="relojActual" class="text-xs text-gray-600 font-semibold mt-0.5">--/--/----, --:--:--</p>
+                </div>
+
+                <!-- Línea punteada divisoria -->
+                <div class="border-b-2 border-dashed border-gray-400 my-3"></div>
+
+                <!-- Encabezado de Detalle -->
+                <div class="flex justify-between text-xs font-extrabold text-gray-800 pb-1.5 border-b border-gray-400 mb-3">
+                    <span>Detalle del Insumo</span>
+                    <span>Almacén (Cajas)</span>
+                </div>
+
+                <!-- Vista Previa de Imagen Local -->
+                <div class="w-full h-44 bg-white rounded-xl overflow-hidden border border-gray-300 shadow-inner mb-3 relative group flex items-center justify-center">
+                    <img id="mainProductImage" src="" alt="Vista previa" 
+                         class="w-full h-full object-cover"
+                         onerror="setFallbackImage(this)">
+                    <span id="rutaImagenBadge" class="absolute bottom-2 left-2 bg-black/70 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded">
+                        img/default.png
                     </span>
                 </div>
 
-                <!-- Grid de Productos -->
-                <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
-                    <!-- Las tarjetas se generan dinámicamente desde MySQL -->
+                <!-- Campos del Formulario -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="text-sm font-bold text-gray-800 whitespace-nowrap">Insumo:</label>
+                        <div class="flex-1 flex gap-1.5">
+                            <input type="text" id="inputNombre" placeholder="Ej. Camarón, Filete..." 
+                                   class="w-full px-3 py-1.5 bg-white border border-gray-400 rounded-md font-bold text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-navydark">
+                            <button onclick="buscarProducto()" title="Buscar insumo" class="px-3 py-1.5 bg-navydark hover:bg-blue-900 text-white font-bold rounded-md text-xs shadow transition">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="text-sm font-bold text-gray-800">Existencia (Cajas):</label>
+                        <input type="number" id="inputCantidad" min="0" value="1" 
+                               class="w-28 px-3 py-1.5 bg-white border border-gray-400 rounded-md font-extrabold text-base text-center text-gray-900 focus:outline-none focus:ring-2 focus:ring-navydark">
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-1">
+                        <label class="text-sm font-bold text-gray-800">Foto Local:</label>
+                        <label class="flex-1 flex items-center justify-center gap-2 px-3 py-1.5 bg-white hover:bg-gray-50 border border-gray-400 rounded-md text-xs font-bold text-navydark cursor-pointer transition shadow-sm">
+                            <i class="fa-solid fa-folder-open"></i>
+                            <span id="fileNameLabel" class="truncate">Seleccionar archivo...</span>
+                            <input type="file" id="inputImagenFile" accept="image/*" class="hidden" onchange="previsualizarImagenLocal(event)">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Resumen Total en Cajas -->
+                <div class="mt-4 pt-2 border-t border-gray-300 flex justify-between items-center">
+                    <span class="font-extrabold text-base text-black">Total Inventario:</span>
+                    <span id="totalCajasResumen" class="font-extrabold text-base text-green-700">0 Cajas</span>
                 </div>
             </div>
 
-            <!-- Pie de inventario -->
-            <div class="mt-8 pt-4 border-t border-gray-100 flex flex-wrap justify-between items-center gap-2 text-xs text-gray-500 font-bold">
-                <span id="totalItemsCount">Total de productos: 0</span>
-                <span class="text-emerald-600 flex items-center gap-1.5 bg-emerald-50 px-3 py-1 rounded-full">
-                    <i class="fa-solid fa-hard-drive"></i> Imágenes Locales + MarisqueriaDB
-                </span>
+            <!-- Botones Grandes Apilados (Estilo "Guardar Factura" y "Nueva Cuenta") -->
+            <div class="mt-4 space-y-2.5">
+                <button onclick="insertarProducto()" class="w-full py-3 bg-btnemerald hover:bg-emerald-600 active:scale-[0.99] text-white font-bold text-base rounded-lg shadow-md transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-plus-circle"></i> Insertar Insumo
+                </button>
+
+                <button onclick="modificarProducto()" class="w-full py-3 bg-btncoral hover:bg-red-600 active:scale-[0.99] text-white font-bold text-base rounded-lg shadow-md transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-pen-to-square"></i> Guardar Cambios
+                </button>
+
+                <!-- Toast de Feedback -->
+                <div id="toast" class="hidden p-2 rounded-lg text-white text-xs font-bold text-center shadow transition-all"></div>
+
+                <p class="text-center font-extrabold text-xs text-gray-800 pt-1">Control de Almacén • MarisqueriaDB</p>
+            </div>
+        </section>
+
+        <!-- PANEL DERECHO: Cuadrícula de Productos y Categorías (Fondo Blanco) -->
+        <section class="lg:col-span-7 bg-white rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+            <div>
+                <!-- Título Principal Estilo POS -->
+                <h2 class="text-center text-2xl md:text-3xl font-extrabold text-navydark mb-5 tracking-tight">
+                    Mariscos Don Chuyita
+                </h2>
+
+                <!-- Cuadrícula con Scrollbar Vertical (3 columnas como la imagen) -->
+                <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-4 max-h-[410px] overflow-y-auto pr-2">
+                    <!-- Las tarjetas se cargan dinámicamente desde MarisqueriaDB -->
+                </div>
+            </div>
+
+            <!-- Botones Inferiores de Categorías (Estilo Caliente / Fríos / Bebidas) -->
+            <div class="mt-6 pt-4 border-t border-gray-100 space-y-3">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="categoryFilters">
+                    <button onclick="filterCategory('Pez')" class="cat-btn py-2.5 px-3 bg-navymuted hover:bg-navydark text-white font-bold text-sm rounded-lg shadow transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-fish text-amber-300"></i> Pez
+                    </button>
+                    <button onclick="filterCategory('Cubiertos')" class="cat-btn py-2.5 px-3 bg-navymuted hover:bg-navydark text-white font-bold text-sm rounded-lg shadow transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-utensils text-cyan-200"></i> Cubiertos
+                    </button>
+                    <button onclick="filterCategory('Bebidas')" class="cat-btn py-2.5 px-3 bg-navymuted hover:bg-navydark text-white font-bold text-sm rounded-lg shadow transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-bottle-water text-red-300"></i> Bebidas
+                    </button>
+                    <button onclick="filterCategory('materiales')" class="cat-btn py-2.5 px-3 bg-navymuted hover:bg-navydark text-white font-bold text-sm rounded-lg shadow transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-box text-yellow-200"></i> Materiales
+                    </button>
+                </div>
+
+                <!-- Segunda fila de botones auxiliares (Estilo Eliminar / Tipo pago / Cancelaciones) -->
+                <div class="grid grid-cols-3 gap-3">
+                    <button onclick="filterCategory('Todos')" class="cat-btn-all py-2.5 px-3 bg-navydark text-white font-bold text-sm rounded-lg shadow transition">
+                        Ver Todos
+                    </button>
+                    <button onclick="sumarUnaCajaRapido()" class="py-2.5 px-3 bg-[#3B5998] hover:bg-navydark text-white font-bold text-sm rounded-lg shadow transition">
+                        +1 Caja Rápida
+                    </button>
+                    <button onclick="abrirReporteCajas()" class="py-2.5 px-3 bg-[#232F3E] hover:bg-black text-white font-bold text-sm rounded-lg shadow transition">
+                        Reporte Cajas
+                    </button>
+                </div>
             </div>
         </section>
 
     </main>
 
+    <!-- BARRA INFERIOR: Estilo "Configuración del menú" + "Impresión" -->
+    <footer class="w-full flex items-center gap-3">
+        <button onclick="abrirReporteCajas()" class="flex-1 py-3 px-4 bg-[#EAECEF] hover:bg-white text-gray-900 font-bold text-sm md:text-base rounded-xl shadow-md transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-file-invoice text-navydark"></i>
+            <span>Generar Reporte General de Inventario (Cajas y Fechas)</span>
+        </button>
+        <button onclick="abrirReporteCajas(true)" class="px-5 py-3 bg-[#DCDFE4] hover:bg-white text-gray-900 font-bold text-sm rounded-xl shadow-md transition">
+            Impresión
+        </button>
+    </footer>
+
     <!-- MODAL DE REPORTE DE INVENTARIO EN CAJAS -->
-    <div id="reportModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div id="reportModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
             
-            <div class="bg-gradient-to-r from-teal-700 to-cyan-800 text-white p-6 flex justify-between items-start">
+            <div class="bg-navydark text-white p-6 flex justify-between items-start">
                 <div>
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-clipboard-list text-3xl text-amber-300"></i>
-                        <h3 class="text-2xl font-extrabold tracking-tight">Reporte General de Inventario</h3>
+                        <h3 class="text-2xl font-extrabold tracking-tight">Mariscos Don Chuyita - Reporte de Almacén</h3>
                     </div>
-                    <p class="text-teal-100 text-sm mt-1 font-medium">Base de Datos: <strong>MarisqueriaDB</strong> • Unidad estándar: <strong>Cajas</strong></p>
+                    <p class="text-blue-200 text-sm mt-1 font-medium">Base de Datos: <strong>MarisqueriaDB</strong> • Unidad: <strong>Cajas</strong></p>
                 </div>
                 <div class="text-right">
-                    <span class="bg-white/20 px-3 py-1 rounded-lg text-xs font-bold block">Fecha de emisión:</span>
+                    <span class="bg-white/15 px-3 py-1 rounded-lg text-xs font-bold block">Fecha de emisión:</span>
                     <span id="reporteFecha" class="text-sm font-extrabold text-amber-300 mt-1 block">--/--/----</span>
                 </div>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 p-5 bg-gray-50 border-b border-gray-200">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 p-5 bg-gray-100 border-b border-gray-200">
                 <div class="bg-white p-3.5 rounded-xl border border-gray-200 shadow-sm">
                     <span class="text-xs text-gray-500 font-bold uppercase">Total de Insumos</span>
-                    <p id="repTotalTipos" class="text-2xl font-black text-gray-800 mt-0.5">0</p>
+                    <p id="repTotalTipos" class="text-2xl font-black text-gray-900 mt-0.5">0</p>
                 </div>
                 <div class="bg-white p-3.5 rounded-xl border border-gray-200 shadow-sm">
                     <span class="text-xs text-gray-500 font-bold uppercase">Existencia Total</span>
-                    <p id="repTotalCajas" class="text-2xl font-black text-teal-700 mt-0.5">0 Cajas</p>
+                    <p id="repTotalCajas" class="text-2xl font-black text-navydark mt-0.5">0 Cajas</p>
                 </div>
                 <div class="bg-white p-3.5 rounded-xl border border-gray-200 shadow-sm col-span-2 sm:col-span-1">
-                    <span class="text-xs text-gray-500 font-bold uppercase">Filtro Aplicado</span>
-                    <p id="repFiltroActivo" class="text-lg font-extrabold text-indigo-700 mt-1">Todos</p>
+                    <span class="text-xs text-gray-500 font-bold uppercase">Estado</span>
+                    <p class="text-lg font-extrabold text-emerald-700 mt-1">Actualizado</p>
                 </div>
             </div>
 
             <div class="p-6 overflow-y-auto flex-1">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-gray-100 text-gray-700 text-xs uppercase tracking-wider border-b-2 border-gray-300">
+                        <tr class="bg-gray-100 text-gray-800 text-xs uppercase tracking-wider border-b-2 border-gray-300">
                             <th class="py-3 px-4 font-extrabold">ID</th>
-                            <th class="py-3 px-4 font-extrabold">Insumo / Producto</th>
+                            <th class="py-3 px-4 font-extrabold">Insumo</th>
                             <th class="py-3 px-4 font-extrabold">Categoría</th>
-                            <th class="py-3 px-4 font-extrabold text-center">Cantidad (Cajas)</th>
+                            <th class="py-3 px-4 font-extrabold text-center">Existencia (Cajas)</th>
                             <th class="py-3 px-4 font-extrabold text-right">Última Actualización</th>
                         </tr>
                     </thead>
@@ -239,14 +263,14 @@
             </div>
 
             <div class="p-4 bg-gray-100 border-t border-gray-200 flex flex-wrap justify-between items-center gap-3 no-print">
-                <button onclick="cerrarReporte()" class="px-5 py-2.5 bg-gray-600 hover:bg-gray-700 text-white font-bold rounded-xl shadow transition">
+                <button onclick="cerrarReporte()" class="px-5 py-2.5 bg-btncoral hover:bg-red-600 text-white font-bold rounded-lg shadow transition">
                     <i class="fa-solid fa-xmark mr-1"></i> Cerrar
                 </button>
                 <div class="flex gap-3">
-                    <button onclick="descargarCSV()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition flex items-center gap-2">
+                    <button onclick="descargarCSV()" class="px-5 py-2.5 bg-btnemerald hover:bg-emerald-600 text-white font-bold rounded-lg shadow transition flex items-center gap-2">
                         <i class="fa-solid fa-file-excel"></i> Exportar CSV
                     </button>
-                    <button onclick="window.print()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition flex items-center gap-2">
+                    <button onclick="window.print()" class="px-5 py-2.5 bg-navydark hover:bg-blue-900 text-white font-bold rounded-lg shadow transition flex items-center gap-2">
                         <i class="fa-solid fa-print"></i> Imprimir / PDF
                     </button>
                 </div>
@@ -254,19 +278,29 @@
         </div>
     </div>
 
-    <!-- JavaScript conectado a MarisqueriaDB y manejo de imágenes locales -->
+    <!-- Lógica JavaScript conectada a api.php y MarisqueriaDB -->
     <script>
         const API_URL = 'api.php';
         let productos = [];
         let selectedProductId = null;
         let currentFilter = 'Todos';
 
-        // Imagen SVG local embebida (100% offline, nunca falla si no existe el archivo)
+        // Reloj en tiempo real en el ticket izquierdo
+        function actualizarReloj() {
+            const ahora = new Date();
+            document.getElementById('relojActual').innerText = ahora.toLocaleString('es-MX', {
+                day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+            });
+        }
+        setInterval(actualizarReloj, 1000);
+
+        // Respaldo visual offline si no existe archivo en img/
         const FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
-            <svg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300'>
-                <rect width='300' height='300' fill='#e2e8f0'/>
-                <text x='50%' y='48%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='20' font-weight='bold' fill='#475569'>Sin Imagen Local</text>
-                <text x='50%' y='58%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='13' fill='#64748b'>Carpeta img/</text>
+            <svg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200'>
+                <rect width='300' height='200' fill='#f1f5f9'/>
+                <text x='50%' y='48%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='16' font-weight='bold' fill='#1D296F'>Mariscos Don Chuyita</text>
+                <text x='50%' y='62%' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='12' fill='#64748b'>Sin imagen local</text>
             </svg>
         `);
 
@@ -275,7 +309,6 @@
             imgElement.src = FALLBACK_SVG;
         }
 
-        // Vista previa instantánea al seleccionar un archivo desde la PC
         function previsualizarImagenLocal(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -290,7 +323,18 @@
             reader.readAsDataURL(file);
         }
 
-        // Cargar todos los productos desde MarisqueriaDB
+        function limpiarFormulario() {
+            selectedProductId = null;
+            document.getElementById('inputNombre').value = '';
+            document.getElementById('inputCantidad').value = '1';
+            document.getElementById('inputImagenFile').value = '';
+            document.getElementById('fileNameLabel').innerText = 'Seleccionar archivo...';
+            document.getElementById('rutaImagenBadge').innerText = 'img/default.png';
+            document.getElementById('mainProductImage').src = FALLBACK_SVG;
+            renderProducts();
+            showToast('Formulario listo para nuevo insumo', 'info');
+        }
+
         async function loadProducts(selectIdAfterLoad = null) {
             try {
                 const response = await fetch(`${API_URL}?action=listar`);
@@ -308,23 +352,21 @@
                 }
             } catch (error) {
                 console.error(error);
-                showToast('Error al conectar con MarisqueriaDB. Verifica api.php', 'error');
+                showToast('Error al conectar con MarisqueriaDB', 'error');
             }
         }
 
         function showToast(message, type = 'info') {
             const toast = document.getElementById('toast');
             toast.innerText = message;
-            toast.classList.remove('hidden', 'bg-green-600', 'bg-red-600', 'bg-blue-600', 'bg-amber-600');
+            toast.classList.remove('hidden', 'bg-btnemerald', 'bg-btncoral', 'bg-navydark', 'bg-amber-600');
             
-            if (type === 'success') toast.classList.add('bg-green-600');
-            else if (type === 'error') toast.classList.add('bg-red-600');
+            if (type === 'success') toast.classList.add('bg-btnemerald');
+            else if (type === 'error') toast.classList.add('bg-btncoral');
             else if (type === 'warning') toast.classList.add('bg-amber-600');
-            else toast.classList.add('bg-blue-600');
+            else toast.classList.add('bg-navydark');
 
-            setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 3000);
+            setTimeout(() => { toast.classList.add('hidden'); }, 3000);
         }
 
         function renderProducts() {
@@ -335,13 +377,13 @@
                 ? productos 
                 : productos.filter(p => p.categoria.toLowerCase() === currentFilter.toLowerCase());
 
-            const sumaCajas = filtered.reduce((acc, item) => acc + item.cantidad, 0);
-            document.getElementById('totalItemsCount').innerText = `Insumos mostrados: ${filtered.length} (${sumaCajas} cajas en total)`;
+            const sumaTotalCajas = productos.reduce((acc, item) => acc + item.cantidad, 0);
+            document.getElementById('totalCajasResumen').innerText = `${sumaTotalCajas} Cajas`;
 
             if (filtered.length === 0) {
                 grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-400">
                     <i class="fa-solid fa-box-open text-4xl mb-2"></i>
-                    <p>No se encontraron productos en esta categoría.</p>
+                    <p class="font-bold">No hay insumos en esta categoría.</p>
                 </div>`;
                 return;
             }
@@ -351,17 +393,22 @@
                 const rutaLocal = prod.imagen ? prod.imagen : 'img/default.png';
                 
                 const card = document.createElement('div');
-                card.className = `flex flex-col items-center cursor-pointer transition-all duration-200 transform hover:-translate-y-1.5 ${isSelected ? 'scale-105' : ''}`;
+                card.className = `bg-[#F8F9FA] rounded-xl p-3 flex flex-col items-center cursor-pointer transition-all border ${isSelected ? 'border-navydark ring-2 ring-navydark shadow-md bg-blue-50/40' : 'border-gray-200 hover:shadow-md'}`;
                 card.onclick = () => selectProduct(prod.id);
 
                 card.innerHTML = `
-                    <div class="w-24 h-24 md:w-28 md:h-28 rounded-2xl overflow-hidden border-2 ${isSelected ? 'border-tealbg ring-4 ring-tealbg/30 shadow-xl' : 'border-gray-200 shadow-md'} bg-gray-50 flex items-center justify-center relative">
+                    <div class="w-full h-24 rounded-lg overflow-hidden bg-white border border-gray-200 mb-2">
                         <img src="${rutaLocal}" alt="${prod.nombre}" 
                              class="w-full h-full object-cover"
                              onerror="setFallbackImage(this)">
                     </div>
-                    <span class="font-bold text-gray-900 text-sm md:text-base mt-2 text-center line-clamp-1">${prod.nombre}</span>
-                    <span class="font-black text-lg md:text-xl text-teal-800">${prod.cantidad} <span class="text-xs font-bold text-gray-500">cajas</span></span>
+                    <span class="font-bold text-gray-900 text-xs md:text-sm text-center line-clamp-1">${prod.nombre}</span>
+                    <span class="font-extrabold text-sm text-navydark mt-0.5">${prod.cantidad} cajas</span>
+                    <button type="button" onclick="event.stopPropagation(); incrementarCajaDirecto(${prod.id})" 
+                            title="Sumar 1 caja"
+                            class="mt-2 w-8 h-8 rounded-full bg-black hover:bg-navydark active:scale-90 text-white flex items-center justify-center shadow transition">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                    </button>
                 `;
 
                 grid.appendChild(card);
@@ -377,7 +424,6 @@
             document.getElementById('inputCantidad').value = prod.cantidad;
             document.getElementById('selectCategoria').value = prod.categoria;
             
-            // Limpiar el input file al cambiar de selección
             document.getElementById('inputImagenFile').value = '';
             document.getElementById('fileNameLabel').innerText = 'Cambiar foto...';
 
@@ -388,7 +434,41 @@
             renderProducts();
         }
 
-        // Botón Insertar -> Envía FormData con el archivo físico a api.php
+        // Botón circular "+" en cada tarjeta: suma 1 caja directamente en MarisqueriaDB
+        async function incrementarCajaDirecto(id) {
+            const prod = productos.find(p => p.id === id);
+            if (!prod) return;
+
+            const nuevaCantidad = prod.cantidad + 1;
+            const formData = new FormData();
+            formData.append('id', prod.id);
+            formData.append('nombre', prod.nombre);
+            formData.append('cantidad', nuevaCantidad);
+            formData.append('categoria', prod.categoria);
+
+            try {
+                const response = await fetch(`${API_URL}?action=modificar`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const res = await response.json();
+                if (res.success) {
+                    showToast(`+1 caja a ${prod.nombre} (Total: ${nuevaCantidad})`, 'success');
+                    await loadProducts(prod.id);
+                }
+            } catch (error) {
+                showToast('Error al sumar caja', 'error');
+            }
+        }
+
+        function sumarUnaCajaRapido() {
+            if (!selectedProductId) {
+                showToast('Selecciona un insumo primero', 'warning');
+                return;
+            }
+            incrementarCajaDirecto(selectedProductId);
+        }
+
         async function insertarProducto() {
             const nombre = document.getElementById('inputNombre').value.trim();
             const cantidad = parseInt(document.getElementById('inputCantidad').value) || 0;
@@ -396,7 +476,7 @@
             const fileInput = document.getElementById('inputImagenFile');
 
             if (!nombre) {
-                showToast('Por favor introduce un nombre de producto', 'warning');
+                showToast('Escribe el nombre del insumo', 'warning');
                 return;
             }
 
@@ -411,25 +491,24 @@
             try {
                 const response = await fetch(`${API_URL}?action=insertar`, {
                     method: 'POST',
-                    body: formData // No poner Content-Type manual cuando se usa FormData
+                    body: formData
                 });
                 const res = await response.json();
 
                 if (res.success) {
-                    showToast(`Insumo "${nombre}" guardado con imagen local`, 'success');
+                    showToast(`Insumo "${nombre}" registrado (${cantidad} cajas)`, 'success');
                     await loadProducts(res.id);
                 } else {
-                    showToast('Error al guardar: ' + res.error, 'error');
+                    showToast('Error: ' + res.error, 'error');
                 }
             } catch (error) {
-                showToast('Error de red al insertar', 'error');
+                showToast('Error de conexión con api.php', 'error');
             }
         }
 
-        // Botón Modificar -> Envía FormData (actualiza foto local solo si se eligió una nueva)
         async function modificarProducto() {
             if (!selectedProductId) {
-                showToast('Selecciona un producto para modificar', 'warning');
+                showToast('Selecciona una tarjeta del inventario para modificar', 'warning');
                 return;
             }
 
@@ -439,7 +518,7 @@
             const fileInput = document.getElementById('inputImagenFile');
 
             if (!nombre) {
-                showToast('El nombre del producto no puede estar vacío', 'warning');
+                showToast('El nombre no puede quedar vacío', 'warning');
                 return;
             }
 
@@ -460,21 +539,20 @@
                 const res = await response.json();
 
                 if (res.success) {
-                    showToast(`Insumo "${nombre}" actualizado (${cantidad} cajas)`, 'success');
+                    showToast(`"${nombre}" actualizado a ${cantidad} cajas`, 'success');
                     await loadProducts(selectedProductId);
                 } else {
-                    showToast('Error al actualizar: ' + res.error, 'error');
+                    showToast('Error: ' + res.error, 'error');
                 }
             } catch (error) {
-                showToast('Error de red al modificar', 'error');
+                showToast('Error de conexión con api.php', 'error');
             }
         }
 
-        // Botón Buscar
         function buscarProducto() {
             const query = document.getElementById('inputNombre').value.trim().toLowerCase();
             if (!query) {
-                showToast('Escribe un nombre en el campo para buscar', 'info');
+                showToast('Escribe un nombre para buscar', 'info');
                 return;
             }
 
@@ -483,14 +561,13 @@
                 selectProduct(encontrado.id);
                 showToast(`Encontrado: ${encontrado.nombre} (${encontrado.cantidad} cajas)`, 'success');
             } else {
-                showToast(`No se encontró ningún insumo con "${query}"`, 'error');
+                showToast(`No se encontró "${query}"`, 'error');
             }
         }
 
-        // Reportes en cajas con fecha
-        function abrirReporteCajas() {
+        function abrirReporteCajas(imprimirDirecto = false) {
             if (productos.length === 0) {
-                showToast('No hay insumos registrados para generar el reporte', 'warning');
+                showToast('No hay insumos registrados para el reporte', 'warning');
                 return;
             }
 
@@ -512,14 +589,14 @@
                     : fechaFormateada;
 
                 const tr = document.createElement('tr');
-                tr.className = "hover:bg-teal-50/50 transition-colors";
+                tr.className = "hover:bg-gray-50";
                 tr.innerHTML = `
                     <td class="py-3 px-4 font-bold text-gray-500">#${item.id}</td>
                     <td class="py-3 px-4 font-extrabold text-gray-900">${item.nombre}</td>
                     <td class="py-3 px-4">
-                        <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-gray-200 text-gray-800">${item.categoria}</span>
+                        <span class="px-2.5 py-1 text-xs font-bold rounded-md bg-gray-200 text-gray-800">${item.categoria}</span>
                     </td>
-                    <td class="py-3 px-4 text-center font-black text-base text-teal-800">${item.cantidad} cajas</td>
+                    <td class="py-3 px-4 text-center font-black text-base text-navydark">${item.cantidad} cajas</td>
                     <td class="py-3 px-4 text-right text-xs text-gray-500 font-semibold">${fechaBD}</td>
                 `;
                 tbody.appendChild(tr);
@@ -527,9 +604,12 @@
 
             document.getElementById('repTotalTipos').innerText = `${productos.length} tipos`;
             document.getElementById('repTotalCajas').innerText = `${totalCajas} Cajas`;
-            document.getElementById('repFiltroActivo').innerText = 'Inventario Completo';
 
             document.getElementById('reportModal').classList.remove('hidden');
+
+            if (imprimirDirecto) {
+                setTimeout(() => window.print(), 300);
+            }
         }
 
         function cerrarReporte() {
@@ -541,8 +621,8 @@
             const fechaArchivo = ahora.toISOString().split('T')[0];
             const fechaTexto = ahora.toLocaleString('es-MX');
 
-            let csv = `\uFEFFReporte de Inventario - MarisqueriaDB\nFecha de generacion:,"${fechaTexto}"\n\n`;
-            csv += "ID,Nombre del Insumo,Categoria,Cantidad,Unidad,Ultima Actualizacion\n";
+            let csv = `\uFEFFReporte de Inventario - Mariscos Don Chuyita\nFecha de generacion:,"${fechaTexto}"\n\n`;
+            csv += "ID,Insumo,Categoria,Cantidad,Unidad,Ultima Actualizacion\n";
 
             let totalCajas = 0;
             productos.forEach(p => {
@@ -557,30 +637,43 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `Reporte_Inventario_Cajas_${fechaArchivo}.csv`;
+            a.download = `Reporte_Inventario_DonChuyita_${fechaArchivo}.csv`;
             a.click();
             URL.revokeObjectURL(url);
         }
 
         function filterCategory(cat) {
             currentFilter = cat;
-            document.getElementById('categoriaActualTag').innerText = `Categoría: ${cat}`;
-            
             const buttons = document.querySelectorAll('.cat-btn');
+            const btnAll = document.querySelector('.cat-btn-all');
+
             buttons.forEach(btn => {
                 if (btn.innerText.trim().toLowerCase() === cat.toLowerCase()) {
-                    btn.className = "cat-btn px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-extrabold rounded-full shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 text-sm md:text-base flex items-center gap-2 ring-2 ring-white/60";
+                    btn.classList.remove('bg-navymuted');
+                    btn.classList.add('bg-navydark');
                 } else {
-                    btn.className = "cat-btn px-5 py-2.5 bg-white/90 hover:bg-white text-teal-900 font-bold rounded-full shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 text-sm md:text-base flex items-center gap-2";
+                    btn.classList.remove('bg-navydark');
+                    btn.classList.add('bg-navymuted');
                 }
             });
+
+            if (cat === 'Todos') {
+                btnAll.classList.remove('bg-navymuted');
+                btnAll.classList.add('bg-navydark');
+            } else {
+                btnAll.classList.remove('bg-navydark');
+                btnAll.classList.add('bg-navymuted');
+            }
 
             renderProducts();
         }
 
         window.onload = function() {
+            actualizarReloj();
             loadProducts();
         };
     </script>
+</body>
+</html>
 </body>
 </html>
